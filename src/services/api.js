@@ -1,4 +1,4 @@
-
+import axiosInstance from "./axiosInstance";
 const API_URL = "http://localhost:3000/api";
 
 async function request(url, options = {}) {
@@ -22,10 +22,9 @@ async function request(url, options = {}) {
 }
 
 export async function loginUser(credentials) {
-  return request("/auth/login", {
-    method: "POST",
-    body: JSON.stringify(credentials),
-  });
+
+ const response = await axiosInstance.post("/auth/login",credentials)
+ return response.data
 }
 
 export async function getCourses() {
