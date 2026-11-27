@@ -1,31 +1,52 @@
-import { createContext, useState } from "react";
+
+import { createContext, useState, useEffect } from "react";
+import { loginUser, getCurrentUser } from "../services/api.js";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [token, setToken] = useState(localStorage.getItem("token"));
+  const [loading, setLoading] = useState(true);
 
   const isAuthenticated = !!token;
 
-  function login(data) {
-    const newToken = data.token;
-    const newUser = data.data.user;
+  useEffect(() => {
+    async function restoreSession() {
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+      try {
+        const data = await getCurrentUser(token);
+        setUser(data.data.user);
+      } catch (error) {
+        localStorage.removeItem("token");
+        setToken(null);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    }
 
-    setToken(newToken);
-    setUser(newUser);
+    restoreSession();
+  }, []);
 
-    localStorage.setItem("token", newToken);
+  async function login(credentials) {
+    const data = await loginUser(credentials);
+    const receivedToken = data.token;
+    const receivedUser = data.data.user;
+    localStorage.setItem("token", receivedToken);
+    setToken(receivedToken);
+    setUser(receivedUser);
+    return data;
   }
 
   function logout() {
-    setUser(null);
-    setToken(null);
-
     localStorage.removeItem("token");
+    setToken(null);
+    setUser(null);
   }
-
   return (
     <AuthContext.Provider
       value={{
@@ -35,12 +56,10 @@ export function AuthProvider({ children }) {
         logout,
         isAuthenticated,
         loading,
-        setLoading,
       }}
     >
       {children}
     </AuthContext.Provider>
   );
 }
-
 export default AuthContext;

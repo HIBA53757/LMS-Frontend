@@ -1,8 +1,13 @@
 
-import { useState } from "react";
-import { loginUser } from "../../services/api";
+import { useState, useContext } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import AuthContext from "../../context/AuthContext.jsx";
 
-function Login({ onLogin }) {
+function Login() {
+  const { login } = useContext(AuthContext);
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -20,15 +25,28 @@ function Login({ onLogin }) {
     setError("");
 
     try {
-      const data = await loginUser({ email, password });
-      setPassword("");
-      onLogin(data);
-    } catch (err) {
-      setError(err.message);
-      setPassword("");
-    }
+      const data = await login({ email, password });
 
-    setLoading(false);
+      const role = data.data.user.role?.toLowerCase();
+      const from = location.state?.from?.pathname;
+
+      if (from) {
+        navigate(from, { replace: true });
+      } else if (role === "admin") {
+        navigate("/admin/dashboard", { replace: true });
+      } else if (role === "trainer") {
+        navigate("/trainer/courses", { replace: true });
+      } else {
+        navigate("/dashboard", { replace: true });
+      }
+
+      setPassword("");
+    } catch (err) {
+      setError(err.response?.data?.message || err.message);
+      setPassword("");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
