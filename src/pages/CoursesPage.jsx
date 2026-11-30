@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { getCourses } from "../services/api.js";
 
 function CoursesPage() {
@@ -104,7 +105,6 @@ function CoursesPage() {
         <option value="date">Plus récents</option>
         <option value="popularity">Plus populaires</option>
       </select>
-
       {/* Courses */}
       {filteredCourses.length === 0 ? (
         <p>Aucun cours disponible.</p>
@@ -115,6 +115,8 @@ function CoursesPage() {
             <p>{course.description}</p>
             <p>Catégorie : {course.category}</p>
             <p>Niveau : {course.level}</p>
+
+            <Link to={`/courses/${course._id}`}>Voir les détails</Link>
           </article>
         ))
       )}

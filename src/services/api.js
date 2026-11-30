@@ -102,3 +102,18 @@ export async function getMyEnrollments(token) {
 
   return data.data.enrollments;
 }
+
+export async function enrollInCourse(courseId, token) {
+  const response = await axiosInstance.post(
+    `/enrollments/courses/${courseId}/enroll`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return response.data;
+}
+
