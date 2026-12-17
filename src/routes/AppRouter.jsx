@@ -6,6 +6,7 @@ import Login from "../components/auth/Login.jsx";
 import CoursesPage from "../pages/CoursesPage.jsx";
 import DashboardPage from "../pages/DashboardPage.jsx";
 import CourseDetailPage from "../pages/CoursesDetailPage.jsx";
+import CoursePlayerPage from "../pages/CoursePlayerPage.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 
 function AppRouter() {
@@ -15,8 +16,8 @@ function AppRouter() {
       <Route path="/" element={<Navigate to="/courses" replace />} />
       <Route path="/courses" element={<CoursesPage />} />
       <Route path="/courses/:courseId" element={<CourseDetailPage />} />
-
-      {/* Login: visitors only */}
+     
+      {/* Login */}
       <Route
         path="/login"
         element={
@@ -36,7 +37,16 @@ function AppRouter() {
         }
       />
 
-      {/* Admin routes: parent protection applies to all children */}
+      <Route
+        path="/learn/:courseId"
+        element={
+          <ProtectedRoute allowedRoles={["learner"]}>
+            <CoursePlayerPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Admin routes */}
       <Route
         path="/admin"
         element={
@@ -49,9 +59,9 @@ function AppRouter() {
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="courses" element={<CoursesPage />} />
       </Route>
-      {/* Unauthorized */}
+
+      {/* Other routes */}
       <Route path="/unauthorized" element={<h1>403 - Accès refusé</h1>} />
-      {/* Not found */}
       <Route path="*" element={<h1>404 - Page not found</h1>} />
     </Routes>
   );

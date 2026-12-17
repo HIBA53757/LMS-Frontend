@@ -1,28 +1,6 @@
 
 import axiosInstance from "./axiosInstance";
 
-const API_URL = "http://localhost:3000/api";
-
-async function request(url, options = {}) {
-  const response = await fetch(`${API_URL}${url}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    const error = new Error(data.message || "Une erreur est survenue.");
-    error.status = response.status;
-    throw error;
-  }
-
-  return data;
-}
-
 export async function loginUser(credentials) {
   const response = await axiosInstance.post("/auth/login", credentials);
   return response.data;
@@ -30,11 +8,8 @@ export async function loginUser(credentials) {
 
 export async function getCurrentUser(token) {
   const response = await axiosInstance.get("/profiles/me", {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { Authorization: `Bearer ${token}` },
   });
-
   return response.data;
 }
 
@@ -49,63 +24,114 @@ export async function getCourseById(id) {
 }
 
 export async function createCourse(course, token) {
-  const data = await request("/courses", {
-    method: "POST",
+  const response = await axiosInstance.post("/courses", course, {
     headers: { Authorization: `Bearer ${token}` },
-    body: JSON.stringify(course),
   });
-
-  return data.data.course;
+  return response.data.data.course;
 }
 
 export async function updateCourse(id, course, token) {
-  const data = await request(`/courses/${id}`, {
-    method: "PATCH",
+  const response = await axiosInstance.patch(`/courses/${id}`, course, {
     headers: { Authorization: `Bearer ${token}` },
-    body: JSON.stringify(course),
   });
-
-  return data.data.course;
+  return response.data.data.course;
 }
 
 export async function publishCourse(id, token) {
-  const data = await request(`/courses/${id}/publish`, {
-    method: "PATCH",
+  const response = await axiosInstance.patch(`/courses/${id}/publish`, {}, {
     headers: { Authorization: `Bearer ${token}` },
   });
-
-  return data.data.course;
+  return response.data.data.course;
 }
 
 export async function unpublishCourse(id, token) {
-  const data = await request(`/courses/${id}/unpublish`, {
-    method: "PATCH",
+  const response = await axiosInstance.patch(`/courses/${id}/unpublish`, {}, {
     headers: { Authorization: `Bearer ${token}` },
   });
-
-  return data.data.course;
+  return response.data.data.course;
 }
 
 export async function archiveCourse(id, token) {
-  const data = await request(`/courses/${id}/archived`, {
-    method: "PATCH",
+  const response = await axiosInstance.patch(`/courses/${id}/archived`, {}, {
     headers: { Authorization: `Bearer ${token}` },
   });
-
-  return data.data.course;
+  return response.data.data.course;
 }
 
 export async function getMyEnrollments(token) {
-  const data = await request("/enrollments/me", {
+  const response = await axiosInstance.get("/enrollments/me", {
     headers: { Authorization: `Bearer ${token}` },
   });
-
-  return data.data.enrollments;
+  return response.data.data.enrollments;
 }
 
 export async function enrollInCourse(courseId, token) {
   const response = await axiosInstance.post(
     `/enrollments/courses/${courseId}/enroll`,
+    {},
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  );
+  return response.data;
+}
+
+export async function getCourseProgression(courseId, token) {
+  const response = await axiosInstance.get(
+    `/progress/courses/${courseId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return response.data.data;
+}
+
+export async function getResourcesByModule(moduleId, token) {
+  const response = await axiosInstance.get(
+    `/modules/${moduleId}/resources`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return response.data.data.resources;
+}
+
+export async function getResourceById(resourceId, token) {
+  const response = await axiosInstance.get(
+    `/progress/resources/${resourceId}/view`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return response.data.data.resource;
+}
+
+export async function markResourceComplete(resourceId, token) {
+  const response = await axiosInstance.post(
+    `/progress/resources/${resourceId}/complete`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return response.data;
+}
+
+export async function completeModule(moduleId, token) {
+  const response = await axiosInstance.post(
+    `/progress/modules/${moduleId}/complete`,
     {},
     {
       headers: {
