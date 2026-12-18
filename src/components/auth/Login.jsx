@@ -1,10 +1,11 @@
-
-import { useState, useContext } from "react";
+import { useState } from "react";
+import { useDispatch } from "react-redux";
 import { useNavigate, useLocation } from "react-router-dom";
-import AuthContext from "../../context/AuthContext.jsx";
+import { loginUser } from "../../services/api.js";
+import { setCredentials } from "../../features/auth/authSlice.js";
 
 function Login() {
-  const { login } = useContext(AuthContext);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -25,9 +26,21 @@ function Login() {
     setError("");
 
     try {
-      const data = await login({ email, password });
+      const data = await loginUser({ email, password });
 
-      const role = data.data.user.role?.toLowerCase();
+      const receivedToken = data.token;
+      const receivedUser = data.data.user;
+
+      localStorage.setItem("token", receivedToken);
+
+      dispatch(
+        setCredentials({
+          user: receivedUser,
+          token: receivedToken,
+        })
+      );
+
+      const role = receivedUser.role?.toLowerCase();
       const from = location.state?.from?.pathname;
 
       if (from) {

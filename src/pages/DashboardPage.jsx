@@ -1,12 +1,14 @@
-
-import { useContext, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import AuthContext from "../context/AuthContext.jsx";
+import { useDispatch, useSelector } from "react-redux";
+import { logout } from "../features/auth/authSlice.js";
+import { selectToken } from "../features/auth/authSelectors.js";
 import { getMyEnrollments } from "../services/api.js";
 
 function DashboardPage() {
-  const { logout, token } = useContext(AuthContext);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const token = useSelector(selectToken);
 
   const [enrollments, setEnrollments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -24,11 +26,12 @@ function DashboardPage() {
       }
     }
 
-    fetchEnrollments();
+    if (token) fetchEnrollments();
   }, [token]);
 
   function handleLogout() {
-    logout();
+    localStorage.removeItem("token");
+    dispatch(logout());
     navigate("/login", { replace: true });
   }
 
@@ -41,7 +44,6 @@ function DashboardPage() {
       <h2>My Enrolled Courses</h2>
 
       {loading && <p>Loading your courses...</p>}
-
       {error && <p>{error}</p>}
 
       {!loading && !error && enrollments.length === 0 && (
@@ -51,9 +53,7 @@ function DashboardPage() {
       {!loading && !error && enrollments.map((enrollment) => (
         <article key={enrollment._id}>
           <h3>{enrollment.course?.title}</h3>
-
           <p>{enrollment.course?.description}</p>
-
           <p>Enrollment status: {enrollment.status}</p>
 
           {enrollment.course && (

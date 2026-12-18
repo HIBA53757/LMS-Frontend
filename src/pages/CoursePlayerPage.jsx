@@ -1,12 +1,12 @@
-
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import AuthContext from "../context/AuthContext.jsx";
+import { useSelector } from "react-redux";
+import { selectToken } from "../features/auth/authSelectors.js";
 import { getCourseProgression } from "../services/api.js";
 
 function CoursePlayerPage() {
   const { courseId } = useParams();
-  const { token } = useContext(AuthContext);
+  const token = useSelector(selectToken);
 
   const [progression, setProgression] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -27,7 +27,7 @@ function CoursePlayerPage() {
       }
     }
 
-    fetchProgression();
+    if (token) fetchProgression();
   }, [courseId, token]);
 
   if (loading) return <p>Loading course...</p>;
@@ -37,9 +37,7 @@ function CoursePlayerPage() {
   return (
     <div>
       <h1>My Course</h1>
-
       <h2>Progress: {progression.percent}%</h2>
-
       <h2>Course Modules</h2>
 
       {progression.modules.map((module) => (

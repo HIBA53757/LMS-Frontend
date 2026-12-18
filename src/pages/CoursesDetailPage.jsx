@@ -1,7 +1,12 @@
-
 import { useParams, useNavigate } from "react-router-dom";
-import { useState, useEffect, useContext } from "react";
-import AuthContext from "../context/AuthContext.jsx";
+import { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
+
+import {
+  selectUser,
+  selectToken,
+  selectIsAuthenticated,
+} from "../features/auth/authSelectors.js";
 
 import {
   getCourseById,
@@ -13,7 +18,9 @@ function CourseDetailPage() {
   const { courseId } = useParams();
   const navigate = useNavigate();
 
-  const { user, token, isAuthenticated } = useContext(AuthContext);
+  const user = useSelector(selectUser);
+  const token = useSelector(selectToken);
+  const isAuthenticated = useSelector(selectIsAuthenticated);
 
   const [course, setCourse] = useState(null);
   const [enrolled, setEnrolled] = useState(false);
@@ -56,7 +63,6 @@ function CourseDetailPage() {
       setError(null);
 
       await enrollInCourse(courseId, token);
-
       setEnrolled(true);
     } catch (err) {
       setError(err.response?.data?.message || err.message);
